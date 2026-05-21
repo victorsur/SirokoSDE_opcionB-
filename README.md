@@ -160,67 +160,40 @@ La especificación completa está disponible de dos formas:
 ---
 
 ## Levantar el entorno
-
 ### Requisitos previos
 - Docker y Docker Compose instalados.
 - Una API Key de OpenAI.
-
 ### 1. Configurar variables de entorno
-
 ```bash
 cp .env.local.example .env.local
 # Editar .env.local y añadir tu OPENAI_API_KEY
 ```
-
-### 2. Levantar los contenedores
-
+### 2. Levantar y configurar todo de una vez
 ```bash
-docker-compose up --build -d
+make setup
 ```
-
-### 3. Instalar dependencias
-
+Esto ejecuta en orden: `docker-compose up --build -d` → `composer install` → migraciones.
+La API quedará disponible en `http://localhost:8080`.
+### Comandos individuales
 ```bash
-docker-compose exec php composer install
+make up          # Levantar contenedores (sin rebuild)
+make start       # Levantar con rebuild de imágenes
+make down        # Parar contenedores
+make install     # Instalar dependencias Composer
+make migrate     # Ejecutar migraciones
+make shell       # Abrir bash en el contenedor PHP
+make logs        # Ver logs en tiempo real
+make help        # Ver todos los comandos disponibles
 ```
-
-### 4. Ejecutar migraciones
-
-```bash
-docker-compose exec php php bin/console doctrine:migrations:migrate --no-interaction
-```
-
-### 5. Verificar que funciona
-
-```bash
-# La API estará disponible en:
-curl http://localhost:8080/api/docs.json
-```
-
 ---
-
 ## Ejecutar los tests
-
-### Tests unitarios (no requieren DB ni OpenAI)
-
 ```bash
-docker-compose exec php php bin/phpunit --testsuite Unit
+make tests       # Todos los tests (unit + integration)
+make unit        # Solo tests unitarios (sin DB ni OpenAI)
+make phpunit     # Alias de 'make unit'
+make integration # Tests de integración (requiere postgres_test corriendo)
+make coverage    # Todos los tests con reporte de cobertura
 ```
-
-### Tests de integración (requieren postgres_test corriendo)
-
-```bash
-docker-compose exec php php bin/phpunit --testsuite Integration
-```
-
-### Todos los tests con cobertura
-
-```bash
-docker-compose exec php php bin/phpunit --coverage-text
-```
-
----
-
 ## Ejemplo de uso
 
 ### Indexar productos

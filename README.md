@@ -162,7 +162,7 @@ La especificación completa está disponible de dos formas:
 ## Levantar el entorno
 ### Requisitos previos
 - Docker y Docker Compose instalados.
-- Una API Key de OpenAI.
+- Una API Key de OpenAI (en la actualidad la llamada a la API de OPENAI está mockeada, pero el servicio está preparado para añadir una api_key verdadera. Mas datos en OPENAI_SETUP.MD).
 ### 1. Configurar variables de entorno
 ```bash
 cp .env.local.example .env.local

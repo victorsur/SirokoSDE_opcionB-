@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-DOCKER_PHP    := docker-compose exec php
+DOCKER_PHP    := docker compose exec php
 
 ##
 ## ─── ENTORNO ────────────────────────────────────────────────────────────────
@@ -7,30 +7,30 @@ DOCKER_PHP    := docker-compose exec php
 
 .PHONY: up
 up: ## Levanta todos los contenedores en segundo plano
-	docker-compose up -d
+		  docker compose up -d
 
 .PHONY: start
 start: ## Construye imágenes y levanta los contenedores (primera vez o tras cambios)
-	docker-compose up --build -d
+		  docker compose up --build -d
 
 .PHONY: down
 down: ## Para y elimina los contenedores (mantiene volúmenes)
-	docker-compose down
+		  docker compose down
 
 .PHONY: destroy
 destroy: ## Para contenedores y ELIMINA volúmenes (borra la base de datos)
-	docker-compose down -v
+		  docker compose down -v
 
 .PHONY: restart
 restart: down up ## Reinicia todos los contenedores
 
 .PHONY: logs
 logs: ## Muestra los logs en tiempo real de todos los servicios
-	docker-compose logs -f
+		  docker compose logs -f
 
 .PHONY: logs-php
 logs-php: ## Muestra los logs solo del contenedor PHP
-	docker-compose logs -f php
+		  docker compose logs -f php
 
 ##
 ## ─── INSTALACIÓN ────────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ benchmark: ## Mide la latencia de búsqueda vectorial (p50/p95/p99) con 200 quer
 
 .PHONY: shell
 shell: ## Abre una shell bash en el contenedor PHP
-	docker-compose exec php bash
+		  docker compose exec php bash
 
 .PHONY: console
 console: ## Acceso a la consola de Symfony (uso: make console CMD="cache:clear")

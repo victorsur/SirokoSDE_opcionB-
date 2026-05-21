@@ -102,27 +102,35 @@ final class DoctrineProductRepositoryTest extends KernelTestCase
     /** @group integration */
     public function test_find_similar_returns_results_ordered_by_cosine_similarity(): void
     {
-        // Product 1: embedding close to query (all 0.9)
+        // Product 1: embedding close to query (first half 1.0, second half 0.0)
+        $embedding1 = array_merge(
+            array_fill(0, Embedding::DIMENSION / 2, 1.0),
+            array_fill(0, Embedding::DIMENSION / 2, 0.0)
+        );
         $product1 = Product::create(
             ProductId::generate(),
             new ProductName('Camiseta térmica'),
             new ProductDescription('Para el frío'),
-            $this->makeEmbedding(0.9)
+            Embedding::fromArray($embedding1)
         );
 
-        // Product 2: embedding far from query (all 0.1)
+        // Product 2: embedding far from query (first half 0.0, second half 1.0)
+        $embedding2 = array_merge(
+            array_fill(0, Embedding::DIMENSION / 2, 0.0),
+            array_fill(0, Embedding::DIMENSION / 2, 1.0)
+        );
         $product2 = Product::create(
             ProductId::generate(),
             new ProductName('Pantalón verano'),
             new ProductDescription('Tela ligera'),
-            $this->makeEmbedding(0.1)
+            Embedding::fromArray($embedding2)
         );
 
         $this->repository->save($product1);
         $this->repository->save($product2);
 
-        // Query with embedding similar to product1 (all 0.9)
-        $queryEmbedding = $this->makeEmbedding(0.9);
+        // Query with embedding similar to product1 (first half 1.0, second half 0.0)
+        $queryEmbedding = Embedding::fromArray($embedding1);
         $results = $this->repository->findSimilar($queryEmbedding, 10);
 
         self::assertCount(2, $results);

@@ -7,6 +7,7 @@ framework:
     router:
         utf8: true
     messenger:
+        default_bus: command.bus
         buses:
             command.bus:
                 default_middleware:

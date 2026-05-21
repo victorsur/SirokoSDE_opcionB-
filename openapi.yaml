@@ -1,0 +1,231 @@
+openapi: 3.0.0
+info:
+  title: 'Semantic Discovery Engine API'
+  description: |
+    Motor de búsqueda semántica de productos con embeddings vectoriales.
+    Permite indexar productos y buscarlos por intención en lenguaje natural
+    usando similitud coseno sobre vectores generados con OpenAI text-embedding-3-small.
+  version: 1.0.0
+
+servers:
+  - url: 'http://localhost:8080'
+    description: 'Entorno local Docker'
+
+tags:
+  - name: Products
+    description: 'Indexación de productos'
+  - name: Search
+    description: 'Búsqueda semántica'
+
+paths:
+  /api/products:
+    post:
+      tags:
+        - Products
+      operationId: indexProduct
+      summary: 'Index a product with semantic embedding'
+      description: |
+        Crea o actualiza un producto y genera su embedding semántico via OpenAI.
+        Si se omite el campo `id`, se genera un UUID v4 automáticamente.
+        Re-indexar un producto existente (mismo `id`) actualiza su nombre,
+        descripción y embedding.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - description
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  description: 'UUID v4 opcional. Se auto-genera si no se proporciona.'
+                  example: '550e8400-e29b-41d4-a716-446655440000'
+                name:
+                  type: string
+                  maxLength: 255
+                  description: 'Nombre del producto'
+                  example: 'Camiseta térmica roja'
+                description:
+                  type: string
+                  description: 'Descripción del producto'
+                  example: 'Manga larga con forro polar interior, ideal para temperaturas frías'
+            examples:
+              with_id:
+                summary: 'Con ID explícito'
+                value:
+                  id: '550e8400-e29b-41d4-a716-446655440000'
+                  name: 'Camiseta térmica roja'
+                  description: 'Manga larga con forro polar interior, ideal para temperaturas frías'
+              without_id:
+                summary: 'Sin ID (se auto-genera)'
+                value:
+                  name: 'Chaqueta impermeable negra'
+                  description: 'Membrana Gore-Tex, costuras selladas, capucha ajustable'
+      responses:
+        '201':
+          description: 'Producto indexado correctamente'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    example: '550e8400-e29b-41d4-a716-446655440000'
+        '400':
+          description: 'Error de validación (nombre vacío, UUID inválido, descripción vacía...)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty_name:
+                  value: { error: 'Product name cannot be empty.' }
+                invalid_uuid:
+                  value: { error: 'Invalid ProductId: "abc" is not a valid UUID v4.' }
+                name_too_long:
+                  value: { error: 'Product name cannot exceed 255 characters.' }
+        '502':
+          description: 'Fallo al generar el embedding (error de OpenAI)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'Embedding generation failed: API timeout'
+
+  /api/search:
+    get:
+      tags:
+        - Search
+      operationId: searchProducts
+      summary: 'Search products by semantic similarity'
+      description: |
+        Busca productos usando embeddings semánticos. Genera el embedding de la
+        consulta del usuario y devuelve los productos más cercanos por similitud coseno,
+        ordenados de mayor a menor relevancia.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: 'Consulta en lenguaje natural'
+          schema:
+            type: string
+            minLength: 1
+          examples:
+            thermal:
+              value: 'camiseta roja para el frío'
+            waterproof:
+              value: 'ropa impermeable para montaña'
+        - name: limit
+          in: query
+          required: false
+          description: 'Número máximo de resultados (1–50)'
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 50
+          example: 5
+      responses:
+        '200':
+          description: 'Resultados ordenados por relevancia semántica'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+              examples:
+                results_found:
+                  summary: 'Con resultados'
+                  value:
+                    results:
+                      - id: '550e8400-e29b-41d4-a716-446655440000'
+                        name: 'Camiseta térmica roja'
+                        description: 'Manga larga con forro polar interior'
+                        score: 0.9821
+                      - id: '660e9500-f30c-52e5-b827-557766551111'
+                        name: 'Jersey de lana rojo'
+                        description: 'Lana merino extra suave, cuello redondo'
+                        score: 0.8734
+                    query: 'camiseta roja para el frío'
+                    total: 2
+                no_results:
+                  summary: 'Sin resultados'
+                  value:
+                    results: []
+                    query: 'producto inexistente xyz'
+                    total: 0
+        '400':
+          description: 'Parámetros inválidos (query vacía, límite fuera de rango)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty_query:
+                  value: { error: 'Search query cannot be empty.' }
+                limit_out_of_range:
+                  value: { error: 'Limit must be between 1 and 50, 51 given.' }
+        '502':
+          description: 'Fallo al generar el embedding de la consulta (error de OpenAI)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    ProductResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'Identificador único del producto'
+          example: '550e8400-e29b-41d4-a716-446655440000'
+        name:
+          type: string
+          description: 'Nombre del producto'
+          example: 'Camiseta térmica roja'
+        description:
+          type: string
+          description: 'Descripción del producto'
+          example: 'Manga larga con forro polar interior'
+        score:
+          type: number
+          format: float
+          description: 'Similitud coseno con la consulta [0.0 – 1.0]. Cuanto mayor, más relevante.'
+          minimum: 0.0
+          maximum: 1.0
+          example: 0.9821
+
+    SearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductResult'
+          description: 'Productos ordenados por relevancia descendente'
+        query:
+          type: string
+          description: 'Consulta original del usuario'
+          example: 'camiseta roja para el frío'
+        total:
+          type: integer
+          description: 'Número de resultados devueltos'
+          example: 2
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 'Mensaje descriptivo del error'
+          example: 'Product name cannot be empty.'
+

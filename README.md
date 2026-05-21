@@ -64,9 +64,13 @@ src/
 
 ---
 
-## OpenAPI / Especificación
+## OpenAPI Specification
 
-Disponible en `http://localhost:8080/api/docs` (Swagger UI) o `http://localhost:8080/api/docs.json` tras levantar el entorno.
+La especificación completa está disponible de dos formas:
+
+- **Fichero estático** (sin necesidad de levantar el entorno): [`openapi.yaml`](./openapi.yaml)
+- **Swagger UI interactivo** (con el entorno corriendo): `http://localhost:8080/api/docs`
+- **JSON** (para herramientas): `http://localhost:8080/api/docs.json`
 
 ### Endpoints
 

@@ -16,9 +16,9 @@ y **PostgreSQL + pgvector** para búsqueda vectorial.
 Toda la documentación del proceso con IA está en [`/ai`](./ai/):
 
 - [`/ai/PLAN.md`](./ai/PLAN.md) — Especificación técnica completa del dominio.
-- [`/ai/CLAUDE.md`](./ai/CLAUDE.md) — Instrucciones para el agente de IA.
-- [`/ai/DECISIONS.md`](./ai/DECISIONS.md) — 6 decisiones donde se rechazó la sugerencia de IA.
-- [`/ai/prompts/`](./ai/prompts/) — Prompts clave del proceso.
+- [`/ai/CLAUDE.md`](./ai/CLAUDE.md) — Instrucciones para el agente de IA (regla: siempre consultar ante dudas).
+- [`/ai/DECISIONS.md`](./ai/DECISIONS.md) — 7 decisiones donde se rechazó o corrigió la sugerencia de IA.
+- [`/ai/prompts/`](./ai/prompts/) — 5 prompts clave del proceso con aprendizajes.
 
 ---
 

@@ -1,5 +1,9 @@
 # Semantic Discovery Engine (SDE)
 
+# Semantic Discovery Engine (SDE)
+
+> **Opción elegida:** B — Semantic Discovery Engine (Search & AI)
+
 Motor de búsqueda semántica de productos. El usuario busca por **intención** en lenguaje
 natural (ej: _"camiseta roja para el frío"_) y obtiene resultados ordenados por
 relevancia semántica, no por palabras clave.
@@ -7,7 +11,6 @@ relevancia semántica, no por palabras clave.
 Implementado con **PHP 8.3 + Symfony 7**, **Arquitectura Hexagonal**, **DDD**, **CQRS**
 y **PostgreSQL + pgvector** para búsqueda vectorial.
 
-> **Opción elegida:** B — Semantic Discovery Engine (Search & AI)
 
 ---
 

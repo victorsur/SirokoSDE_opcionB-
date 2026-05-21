@@ -27,21 +27,79 @@ Toda la documentación del proceso con IA está en [`/ai`](./ai/):
 
 ## Modelado del dominio
 
+### Agregado raíz: `Product`
+
 ```
 Product (Aggregate Root)
-├── ProductId          : UUID v4
-├── ProductName        : string, non-empty, max 255 chars
-├── ProductDescription : string, non-empty
-├── Embedding          : float[1536] — generado con text-embedding-3-small
-└── createdAt          : DateTimeImmutable
+├── id          : ProductId          → UUID v4 válido
+├── name        : ProductName        → string, non-empty, max 255 chars
+├── description : ProductDescription → string, non-empty
+├── embedding   : Embedding          → float[1536], valores finitos, L2-normalizado
+└── createdAt   : DateTimeImmutable
+```
 
-Interfaz ProductRepository
+**Constructores nombrados** (sin ORM ni anotaciones):
+- `Product::create(...)` → instancia nueva, dispara evento `ProductIndexed`
+- `Product::reconstitute(...)` → rehidratación desde persistencia, sin eventos
+
+### Value Objects y sus invariantes
+
+| Value Object | Tipo interno | Invariantes |
+|---|---|---|
+| `ProductId` | `string` | UUID v4 válido (regex); generación con `ProductId::generate()` |
+| `ProductName` | `string` | No vacío, no solo espacios, máx. 255 caracteres |
+| `ProductDescription` | `string` | No vacío, no solo espacios |
+| `Embedding` | `float[]` | Exactamente **1536** dimensiones; todos los valores finitos (`!is_infinite`) |
+
+### Evento de dominio
+
+```
+ProductIndexed
+├── productId  : string
+└── occurredAt : DateTimeImmutable
+```
+Disparado únicamente por `Product::create()`. No se dispara en reconstitución desde BD.
+
+### Puertos (interfaces)
+
+```
+// Puerto de dominio — en Domain/
+ProductRepository
 ├── save(Product): void
 ├── findById(ProductId): ?Product
-└── findSimilar(Embedding, int $limit): array{product: Product, score: float}[]
+└── findSimilar(Embedding, int $limit = 10): array{product: Product, score: float}[]
 
-Puerto EmbeddingGenerator (Application)
+// Puerto de aplicación — en Application/Port/
+EmbeddingGenerator
 └── generate(string $text): Embedding
+     throws EmbeddingGenerationFailedException
+```
+
+### Flujo completo de una búsqueda
+
+```
+HTTP GET /api/search?q=camiseta+roja+para+el+frío
+        │
+        ▼
+SearchProductsController
+        │  new SearchProductsQuery(query, limit)
+        ▼
+QueryBus → SearchProductsQueryHandler
+        │  EmbeddingGenerator::generate("camiseta roja para el frío")
+        │           │
+        │           ▼  [OpenAI API — text-embedding-3-small]
+        │        Embedding(float[1536])
+        │
+        │  ProductRepository::findSimilar(embedding, limit)
+        │           │
+        │           ▼  [PostgreSQL + pgvector HNSW]
+        │        [{product, score}, ...]  ← ORDER BY cosine distance
+        │
+        ▼
+SearchProductsResponse → [{id, name, description, score}, ...]
+        │
+        ▼
+HTTP 200 JSON
 ```
 
 ---
@@ -59,7 +117,7 @@ src/
     └── Infrastructure/  ← Implementación con Symfony Messenger
 ```
 
-**CQRS**: Symfony Messenger con bus de comandos (`doctrine_transaction` middleware) y bus de queries.
+**CQRS**: Symfony Messenger con bus de comandos y bus de queries separados (sin `doctrine_transaction` — proyecto usa DBAL, no ORM).
 **Índice**: HNSW (m=16, ef_construction=64) sobre columna `vector(1536)` en PostgreSQL.
 
 ---

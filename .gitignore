@@ -1,0 +1,11 @@
+/.env.local
+/.env.*.local
+/vendor/
+/var/
+/public/bundles/
+/.idea/
+/.vscode/
+*.swp
+*.swo
+composer.lock
+

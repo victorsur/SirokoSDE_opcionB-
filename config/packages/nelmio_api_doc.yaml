@@ -1,0 +1,13 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: 'Semantic Discovery Engine API'
+            description: 'Motor de búsqueda semántica de productos con embeddings vectoriales'
+            version: '1.0.0'
+        servers:
+            - url: 'http://localhost:8080'
+              description: 'Entorno local Docker'
+    areas:
+        path_patterns:
+            - ^/api(?!/docs$)
+

@@ -1,0 +1,7 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        types:
+            vector: App\Product\Infrastructure\Persistence\DoctrineType\VectorType
+        schema_filter: ~^(?!messenger_messages)~
+

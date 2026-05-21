@@ -1,0 +1,44 @@
+parameters:
+    openai_api_key: '%env(OPENAI_API_KEY)%'
+    openai_embedding_model: '%env(string:OPENAI_EMBEDDING_MODEL)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Kernel.php'
+
+    # Buses CQRS
+    App\Shared\Application\Bus\CommandBus:
+        alias: App\Shared\Infrastructure\Bus\SymfonyCommandBus
+
+    App\Shared\Application\Bus\QueryBus:
+        alias: App\Shared\Infrastructure\Bus\SymfonyQueryBus
+
+    App\Shared\Infrastructure\Bus\SymfonyCommandBus:
+        arguments:
+            $commandBus: '@command.bus'
+
+    App\Shared\Infrastructure\Bus\SymfonyQueryBus:
+        arguments:
+            $queryBus: '@query.bus'
+
+    # Puertos
+    App\Product\Application\Port\EmbeddingGenerator:
+        alias: App\Product\Infrastructure\Embedding\OpenAIEmbeddingGenerator
+
+    App\Product\Domain\ProductRepository:
+        alias: App\Product\Infrastructure\Persistence\DoctrineProductRepository
+
+    # OpenAI client
+    App\Product\Infrastructure\Embedding\OpenAIEmbeddingGenerator:
+        arguments:
+            $apiKey: '%openai_api_key%'
+            $model: '%openai_embedding_model%'
+

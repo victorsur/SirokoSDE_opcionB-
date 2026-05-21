@@ -1,0 +1,10 @@
+api_index_product:
+    path: /api/products
+    controller: App\Product\Infrastructure\Http\Controller\IndexProductController
+    methods: [POST]
+
+api_search_products:
+    path: /api/search
+    controller: App\Product\Infrastructure\Http\Controller\SearchProductsController
+    methods: [GET]
+

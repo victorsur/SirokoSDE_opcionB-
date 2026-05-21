@@ -1,13 +1,15 @@
-/.env.local
-/.env.*.local
-/vendor/
-/var/
-/public/bundles/
-/.idea/
-/.vscode/
-*.swp
-*.swo
-composer.lock
+ /.env
+ /.env.dev
+ /.env.local
+ /.env.*.local
+ /vendor/
+ /var/
+ /public/bundles/
+ /.idea/
+ /.vscode/
+ *.swp
+ *.swo
+ composer.lock
 
 
 ###> symfony/framework-bundle ###
